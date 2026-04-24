@@ -6,6 +6,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import z from 'zod';
 import { Types } from 'mongoose';
+import { authMiddleware } from '../middleware/authMiddleware.js';
 
 const generateToken = (id: string | Types.ObjectId) => {
     return jwt.sign({id: id.toString()}, process.env.JWT_USER_SECRET as string, {
@@ -133,3 +134,23 @@ export const loginUser = async(req: Request, res: Response) => {
         });
     }
 };
+
+export const logoutUser = async(req: Request, res: Response) => {
+    try {
+
+    } catch (error : any) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+}
+
+// export const userProfile = async(req: Request, authMiddleware, res: Response) => {
+//     try {
+
+//     } catch (error : any) {
+//         res.status(500).json({
+//             message: error.message
+//         });
+//     }
+// }

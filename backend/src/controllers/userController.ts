@@ -144,13 +144,3 @@ export const logoutUser = async(req: Request, res: Response) => {
         });
     }
 }
-
-// export const userProfile = async(req: Request, authMiddleware, res: Response) => {
-//     try {
-
-//     } catch (error : any) {
-//         res.status(500).json({
-//             message: error.message
-//         });
-//     }
-// }

@@ -6,7 +6,7 @@ import userRoutes from './routes/userRoutes.js'
 import contentRoutes from './routes/contentRoutes.js'
 import path from 'path';
 import { fileURLToPath } from 'url';
-import type {Request, Response} from 'express';
+import type { Request, Response } from 'express';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,7 +28,7 @@ app.use('/api/content', contentRoutes);
 app.use('/uploads', express.static(path.join(__dirname, '/uploads')));
 
 app.get('/', (req: Request, res: Response) => {
-  res.json({ message: 'Brainly API is running...' });
+    res.json({ message: 'Brainly API is running...' });
 });
 
 

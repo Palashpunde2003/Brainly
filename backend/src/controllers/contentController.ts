@@ -1,17 +1,17 @@
 import express from 'express';
-import type {Request, Response} from 'express';
+import type { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import {Content, contentTypes} from '../models/contentModel.js';
+import { Content, contentTypes } from '../models/contentModel.js';
 import Tag from '../models/tagsModel.js';
 import path from 'path';
 import fs from 'fs';
 import type { AuthRequest } from '../middleware/authMiddleware.js';
 
 export interface UploadRequest extends AuthRequest {
-    file ?: Express.Multer.File | undefined;
+    file?: Express.Multer.File | undefined;
 }
 
-export const getContent = async(req: AuthRequest, res: Response) => {
+export const getContent = async (req: AuthRequest, res: Response) => {
     try {
         const content = await Content.find({
             userId: req.user._id
@@ -20,7 +20,7 @@ export const getContent = async(req: AuthRequest, res: Response) => {
         });
         res.status(200).json(content);
 
-    } catch (error : any) {
+    } catch (error: any) {
         if (req.file) {
             fs.unlinkSync(req.file.path);
         }
@@ -32,7 +32,7 @@ export const getContent = async(req: AuthRequest, res: Response) => {
 
 export const uploadContent = async (req: UploadRequest, res: Response) => {
     try {
-        const {link, type, title, tags} = req.body;
+        const { link, type, title, tags } = req.body;
         const filePath = req.file ? req.file.path : null;
         const tagsArray = Array.isArray(tags) ? tags : (tags ? [tags] : []);
         const uniqueTags = [...new Set(tagsArray.map((t: string) => t.toLowerCase().trim()))];
@@ -49,7 +49,7 @@ export const uploadContent = async (req: UploadRequest, res: Response) => {
         const newTags = missingTagNames.length > 0
             ? await Tag.insertMany(missingTagNames.map(
                 name => ({ title: name })
-            ), { ordered: false})
+            ), { ordered: false })
             : [];
 
         const allTagIds = [...existingTags, ...newTags].map(t => t._id);
@@ -64,42 +64,42 @@ export const uploadContent = async (req: UploadRequest, res: Response) => {
         });
 
         res.status(201).json(newContent);
-    
-    } catch (error: any){
+
+    } catch (error: any) {
         res.status(500).json({
             message: error.message
         });
     }
 };
 
-export const getContentByType = async(req: UploadRequest, res: Response) => {
+export const getContentByType = async (req: UploadRequest, res: Response) => {
     try {
         const type = req.params.type as string;
-        
+
         if (!contentTypes.includes(type)) {
-            return res.status(400).json({ 
-                message: "Invalid content type" 
+            return res.status(400).json({
+                message: "Invalid content type"
             });
-        }       
+        }
 
         const content = await Content.find({
             type: type,
             userId: req.user._id,
         })
-        .populate('tags')
-        .sort({
-            createdAt : -1
-        });
+            .populate('tags')
+            .sort({
+                createdAt: -1
+            });
         res.status(200).json(content);
 
-    } catch (error : any) {
+    } catch (error: any) {
         res.status(500).json({
             message: error.message
         });
     }
 };
 
-export const getContentById = async(req: UploadRequest, res: Response) => {
+export const getContentById = async (req: UploadRequest, res: Response) => {
     try {
         const { id } = req.params;
         const content = await Content.findOne({
@@ -112,11 +112,11 @@ export const getContentById = async(req: UploadRequest, res: Response) => {
                 message: 'Content not found'
             });
         }
-            res.json(content);
-    } catch (error : any) {
+        res.json(content);
+    } catch (error: any) {
         if (error.kind === 'ObjectId') {
-            return res.status(400).json({ 
-                message: 'Invalid ID format' 
+            return res.status(400).json({
+                message: 'Invalid ID format'
             });
         }
         res.status(500).json({
@@ -125,7 +125,7 @@ export const getContentById = async(req: UploadRequest, res: Response) => {
     }
 }
 
-export const deleteContentById = async(req: UploadRequest, res: Response) => {
+export const deleteContentById = async (req: UploadRequest, res: Response) => {
     try {
         const { id } = req.params;
         const deletedContent = await Content.findOneAndDelete({
@@ -149,11 +149,11 @@ export const deleteContentById = async(req: UploadRequest, res: Response) => {
             message: 'Content deleted successfully',
             deletedContent
         });
-        
-    } catch (error : any) {
+
+    } catch (error: any) {
         if (error.kind === 'ObjectId') {
-            return res.status(400).json({ 
-                message: 'Invalid ID format' 
+            return res.status(400).json({
+                message: 'Invalid ID format'
             });
         }
         res.status(500).json({

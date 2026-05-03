@@ -5,7 +5,7 @@ export const contentTypes = ['image', 'pdf', 'link', 'audio', 'text', 'video'];
 
 const contentSchema = new mongoose.Schema(
     {
-        link : {
+        link: {
             type: String,
             required: false,
         },

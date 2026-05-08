@@ -1,11 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
-import Header from '../components/Header'
+import DashboardHeader from '../components/DashboardHeader'
 
 export const Route = createFileRoute('/')({
   component: () => (
     <div>
-      <Header />
-      
+      <DashboardHeader />
     </div>
   ),
-})
+});

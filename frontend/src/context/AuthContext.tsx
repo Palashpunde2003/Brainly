@@ -1,98 +1,109 @@
-import { createContext, useState, useEffect } from 'react';
+import {
+    createContext,
+    useState,
+    useEffect,
+    type ReactNode,
+} from "react";
 
 import {
     signupApi,
     loginApi,
     userProfileApi,
-} from '../api/api';
+    logoutApi,
+} from "../api/auth";
 
-interface User {
-    _id: string;
-    username: string;
-    password: string;
-}
+import type {
+    User,
+    AuthContextType
+} from "../types/auth";
 
-interface AuthContextType {
-    userToken: string | null;
-    userData: User | null;
-    login: (username: string, password: string) => Promise<void>;
-    signup: (username: string, password: string) => Promise<void>;
-    logout: () => Promise<void>
-}
+export const AuthContext =
+    createContext<AuthContextType | null>(null);
 
-const AuthContext = createContext<AuthContextType | null>({
-    userToken: null,
-    userData: null,
-    login: async () => { },
-    signup: async () => { },
-    logout: async () => { },
-})
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
-export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-    const [userToken, setUserToken] = useState<string | null>(null);
-    const [userData, setUserData] = useState<User | null>(null);
+    const [userToken, setUserToken] =
+        useState<string | null>(null);
+
+    const [userData, setUserData] =
+        useState<User | null>(null);
+
+    const [loading, setLoading] =
+        useState<boolean>(true);
 
     useEffect(() => {
-        const loadToken = async () => {
-            const token = localStorage.getItem("token");
+        const loadUser = async () => {
+            try {
+                const token =
+                    localStorage.getItem("token");
 
-            if (token) {
-                setUserToken(token);
-
-                try {
-                    const profile = await userProfileApi(token);
-                    setUserData(profile);
-                } catch (error) {
-                    console.log("Token expired or invalid:", error);
-                    localStorage.removeItem("token");
-                    setUserToken(null);
+                if (!token) {
+                    setLoading(false);
+                    return;
                 }
+
+                setUserToken(token);
+                const profile = await userProfileApi();
+                setUserData(profile);
+
+            } catch (error) {
+
+                console.log("Invalid or expired token", error);
+                localStorage.removeItem("token");
+
+                setUserToken(null);
+                setUserData(null);
+
+            } finally {
+                setLoading(false);
             }
         };
-        loadToken();
+        loadUser();
     }, []);
 
-    const login = async (username: string, password: string) => {
+    const login = async ( username: string, password: string) => {
+
         const response = await loginApi(username, password);
 
-        if (response.token) {
-            localStorage.setItem("token", response.token);
-            setUserToken(response.token);
+        localStorage.setItem("token", response.token);
+        setUserToken(response.token);
 
-            const profile = await userProfileApi(response.token);
-            setUserData(profile);
-        }
-    }
+        const profile = await userProfileApi();
+        setUserData(profile);
+    };
 
     const signup = async (username: string, password: string) => {
+
         const response = await signupApi(username, password);
 
-        if (response.token) {
-            localStorage.setItem("token", response.token);
-            setUserToken(response.token);
+        localStorage.setItem("token", response.token);
+        setUserToken(response.token);
 
-            const profile = await userProfileApi(response.token);
-            setUserData(profile);
-        }
-    }
+        const profile = await userProfileApi();
+        setUserData(profile);
+    };
 
     const logout = async () => {
+
+        await logoutApi();
         localStorage.removeItem("token");
+
         setUserToken(null);
         setUserData(null);
-    }
+    };
 
     return (
         <AuthContext.Provider
             value={{
                 userToken,
                 userData,
+                loading,
                 login,
                 signup,
-                logout
-            }}>
+                logout,
+            }}
+        >
             {children}
         </AuthContext.Provider>
     );
 };
-

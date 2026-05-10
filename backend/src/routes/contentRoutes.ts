@@ -20,7 +20,7 @@ const upload = multer({
 
 const router = Router();
 
-router.post('/', authMiddleware, upload.single('uploaded_file'), uploadContent);
+router.post('/upload', authMiddleware, upload.single('uploaded_file'), uploadContent);
 router.get('/', authMiddleware, getContent);
 router.get('/type/:type', authMiddleware, getContentByType);
 router.get('/:id', authMiddleware, getContentById);

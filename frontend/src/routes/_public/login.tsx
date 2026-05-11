@@ -1,8 +1,13 @@
 import { useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
+import { createFileRoute } from "@tanstack/react-router";
 
-export default function SignUpPage() {
-    const { signup } = useAuth();
+export const Route = createFileRoute('/_public/login')({
+    component: LoginPage,
+})
+
+function LoginPage() {
+    const { login } = useAuth();
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState<string | null>(null);
@@ -14,10 +19,10 @@ export default function SignUpPage() {
         setLoading(true);
 
         try {
-            await signup(username, password);
+            await login(username, password);
             window.location.href = '/dashboard';
         } catch (err: any) {
-            setError(err?.response?.data?.message || err?.message || 'Signup Failed');
+            setError(err?.response?.data?.message || err?.message || 'Login Failed');
         } finally {
             setLoading(false);
         }
@@ -25,7 +30,7 @@ export default function SignUpPage() {
 
     return (
         <main className='mx-auto max-w-md p-6'>
-            <h1 className='text-2xl font-bold mb-4'>Sign Up</h1>
+            <h1 className='text-2xl font-bold mb-4'>Login</h1>
             <form className="space-y-4"
                 onSubmit={handleSubmit}
             >
@@ -41,10 +46,12 @@ export default function SignUpPage() {
                 <div>
                     <label className='block text-sm font-medium mb-1'>Password</label>
                     <input
+                        type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className='w-full rounded border px-3 py-2'
                         placeholder="••••••••"
+                        required
                     />
                 </div>
 
@@ -55,9 +62,11 @@ export default function SignUpPage() {
                     disabled={loading}
                     className='w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-60'
                 >
-                    {loading ? 'Signing up...' : 'Create Account'}
+                    {loading ? 'Logging in...' : 'Login'}
                 </button>
             </form>
         </main>
-    );
+    )
+
+
 }

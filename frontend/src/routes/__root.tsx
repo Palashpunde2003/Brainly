@@ -1,11 +1,7 @@
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
+import { createRootRoute, Outlet } from '@tanstack/react-router';
 
-const RootLayout = () => (
-  <>
-    <div>
-      <Outlet />
-    </div>
-  </>
-)
+export const Route = createRootRoute({ component: RootLayout });
 
-export const Route = createRootRoute({ component: RootLayout })
+function RootLayout() {
+  return <Outlet />
+};

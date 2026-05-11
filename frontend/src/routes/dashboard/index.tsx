@@ -1,7 +1,12 @@
+import { createFileRoute } from "@tanstack/react-router";
 import UploadContent from "../../components/content/UploadContent";
 import { useContent } from "../../hooks/useContent";
 
-export default function DashboardPage() {
+export const Route = createFileRoute('/dashboard/')({
+    component: DashboardPage,
+})
+
+function DashboardPage() {
     const { contentQuery , deleteMutation } = useContent();
     const content = contentQuery.data ?? [];
 

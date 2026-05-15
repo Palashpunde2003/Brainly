@@ -1,4 +1,5 @@
 import API from "./api";
+import type { Content } from "../types/content";
 
 export const getContentApi = async () => {
 
@@ -38,3 +39,9 @@ export const deleteContentApi = async (id: string) => {
     const response = await API.delete(`/content/${id}`);
     return response.data;
 };
+
+export const searchContentApi = async (query: string): Promise<Content[]> => {
+    const response = await API.get(`content/search?q=${query}`);
+
+    return response.data;
+}

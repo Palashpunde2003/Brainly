@@ -62,13 +62,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     const login = async ( username: string, password: string) => {
-
+        
         const response = await loginApi(username, password);
 
         localStorage.setItem("token", response.token);
         setUserToken(response.token);
 
         const profile = await userProfileApi();
+        
         setUserData(profile);
     };
 

@@ -17,6 +17,7 @@ const contentSchema = new mongoose.Schema(
         title: {
             type: String,
             required: true,
+            index: true,
         },
         filePath: {
             type: String,
@@ -24,7 +25,7 @@ const contentSchema = new mongoose.Schema(
         },
         tags: [{
             type: mongoose.Schema.Types.ObjectId,
-            ref: 'Tag',
+            ref: "Tag",
         }],
         userId: {
             type: mongoose.Schema.Types.ObjectId,
@@ -38,4 +39,3 @@ const contentSchema = new mongoose.Schema(
 );
 
 export const Content = mongoose.model('Content', contentSchema);
-

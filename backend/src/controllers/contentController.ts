@@ -9,26 +9,26 @@ import type { AuthRequest } from '../middleware/authMiddleware.js';
 
 export interface UploadRequest extends AuthRequest {
     file?: Express.Multer.File | undefined;
-}
+};
 
-export const getContent = async (req: AuthRequest, res: Response) => {
+export const getContent = async (req: UploadRequest, res: Response) => {
     try {
         const content = await Content.find({
-            userId: req.user._id
-        }).sort({
-            createdAt: -1
-        });
+            userId: req.user._id,
+        })
+            .populate('tags')
+            .sort({
+                createdAt: -1
+            });
         res.status(200).json(content);
 
     } catch (error: any) {
-        if (req.file) {
-            fs.unlinkSync(req.file.path);
-        }
         res.status(500).json({
             message: error.message
         });
     }
 };
+
 
 export const uploadContent = async (req: UploadRequest, res: Response) => {
     try {
@@ -123,7 +123,7 @@ export const getContentById = async (req: UploadRequest, res: Response) => {
             message: error.message
         });
     }
-}
+};
 
 export const deleteContentById = async (req: UploadRequest, res: Response) => {
     try {
@@ -160,4 +160,28 @@ export const deleteContentById = async (req: UploadRequest, res: Response) => {
             message: error.message
         });
     }
-}
+};
+
+export const searchContent = async (req: UploadRequest, res: Response) => {
+    try {
+        const query = req.query.q as string;
+        if(!query) {
+            return res.json([]);
+        }
+        const contents = await Content.find({
+            userId: req.user._id,
+            title: {
+                $regex: query,
+                $options: "i"
+            }
+        })
+        .limit(5)
+        .select("_id type title");
+        res.json(contents);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Search failed"
+        });
+    }
+};

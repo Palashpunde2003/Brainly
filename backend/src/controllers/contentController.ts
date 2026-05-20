@@ -1,11 +1,11 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import type { Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
 import { Content, contentTypes } from '../models/contentModel.js';
 import Tag from '../models/tagsModel.js';
-import path from 'path';
 import fs from 'fs';
 import type { AuthRequest } from '../middleware/authMiddleware.js';
+import { generatePreview } from '../utils/generatePreview.js';
 
 export interface UploadRequest extends AuthRequest {
     file?: Express.Multer.File | undefined;
@@ -53,6 +53,11 @@ export const uploadContent = async (req: UploadRequest, res: Response) => {
             : [];
 
         const allTagIds = [...existingTags, ...newTags].map(t => t._id);
+        let preview = null;
+
+        if (type === "link" && link) {
+            preview = await generatePreview(link);
+        }
 
         const newContent = await Content.create({
             link,
@@ -60,7 +65,8 @@ export const uploadContent = async (req: UploadRequest, res: Response) => {
             title,
             filePath,
             tags: allTagIds,
-            userId: req.user._id
+            preview,
+            userId: req.user._id,
         });
 
         res.status(201).json(newContent);
@@ -125,6 +131,60 @@ export const getContentById = async (req: UploadRequest, res: Response) => {
     }
 };
 
+export const getContentByTag = async (req: AuthRequest, res: Response) => {
+    try {
+        const query = req.query.q as string;
+        console.log(query);
+        
+        if (!query || typeof query !== 'string') {
+            return res.status(400).json({ 
+                message: "Search term is required" 
+            });
+        }
+
+        const contents = await Content.aggregate([
+            {
+                $match: {
+                    userId: new mongoose.Types.ObjectId(req.user._id)
+                }
+            },
+            {
+                $lookup: {
+                    from: "tags",
+                    localField: "tags",
+                    foreignField: "_id",
+                    as: "tagDocs"
+                }
+            },
+            {
+                $match: {
+                    "tagDocs.title": {
+                        $regex: query,
+                        $options: "i"
+                    }
+                }
+            },
+            {
+                $addFields: {
+                    tags: "$tagDocs"
+                }
+            },
+            {
+                $project: {
+                    tagDocs: 0
+                }
+            }
+        ]);
+
+        return res.status(200).json(contents);
+
+    } catch (error: any) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+}
+
 export const deleteContentById = async (req: UploadRequest, res: Response) => {
     try {
         const { id } = req.params;
@@ -182,6 +242,37 @@ export const searchContent = async (req: UploadRequest, res: Response) => {
     } catch (error) {
         res.status(500).json({
             message: "Search failed"
+        });
+    }
+};
+
+export const getPreview = async (req: UploadRequest, res: Response) => {
+    try {
+        const url = req.query.url as string;
+        
+        if (!url || !url.trim()) {
+            return res.status(400).json({
+                message: "URL parameter is required"
+            });
+        }
+
+        // Basic URL validation
+        try {
+            new URL(url);
+        } catch {
+            return res.status(400).json({
+                message: "Invalid URL format"
+            });
+        }
+
+        const preview = await generatePreview(url);
+        res.json(preview);
+
+    } catch (err: any) {
+        console.error("Preview generation error:", err);
+        res.status(500).json({
+            message: "Failed to generate preview",
+            error: process.env.NODE_ENV === 'development' ? err.message : undefined
         });
     }
 };

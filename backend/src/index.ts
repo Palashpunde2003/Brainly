@@ -25,7 +25,7 @@ app.use(cors({
 app.use('/api/user', userRoutes);
 app.use('/api/content', contentRoutes);
 
-app.use('/uploads', express.static(path.join(__dirname, '/uploads')));
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 app.get('/', (req: Request, res: Response) => {
     res.json({ message: 'Brainly API is running...' });

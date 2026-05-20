@@ -3,7 +3,7 @@ import { Router } from "express";
 import multer, { type StorageEngine } from 'multer'
 import path from 'path';
 import { authMiddleware } from "../middleware/authMiddleware.js";
-import { deleteContentById, getContent, getContentById, getContentByType, uploadContent, searchContent } from "../controllers/contentController.js";
+import { deleteContentById, getContent, getContentById, getContentByType, uploadContent, searchContent, getPreview, getContentByTag } from "../controllers/contentController.js";
 
 const storage = multer.diskStorage({
     destination(req, file, cb) {
@@ -21,6 +21,8 @@ const upload = multer({
 const router = Router();
 
 router.get("/search", authMiddleware, searchContent);
+router.get('/tags', authMiddleware, getContentByTag);
+router.get('/preview', getPreview);
 router.get('/', authMiddleware, getContent);
 router.get('/type/:type', authMiddleware, getContentByType);
 router.get('/:id', authMiddleware, getContentById);

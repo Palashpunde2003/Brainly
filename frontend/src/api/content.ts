@@ -1,5 +1,5 @@
 import API from "./api";
-import type { Content } from "../types/content";
+import type { Content, Tag } from "../types/content";
 
 export const getContentApi = async () => {
 
@@ -45,3 +45,15 @@ export const searchContentApi = async (query: string): Promise<Content[]> => {
 
     return response.data;
 }
+
+export const getContentByTagApi = async(query: string) => {
+    const response = await API.get(`content/tags?q=${query}`);
+    
+    return response.data;
+}
+
+export const getPreviewApi = async (url: string) => {
+    const response = await API.get(`/preview?url=${encodeURIComponent(url)}`);
+    
+    return response.data;
+} 

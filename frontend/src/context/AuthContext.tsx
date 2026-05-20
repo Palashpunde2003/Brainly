@@ -44,7 +44,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
                 setUserToken(token);
                 const profile = await userProfileApi();
-                setUserData(profile);
+                setUserData(profile.user);
 
             } catch (error) {
 
@@ -70,7 +70,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         const profile = await userProfileApi();
         
-        setUserData(profile);
+        setUserData(profile.user);
     };
 
     const signup = async (username: string, password: string) => {
@@ -81,7 +81,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setUserToken(response.token);
 
         const profile = await userProfileApi();
-        setUserData(profile);
+        setUserData(profile.user);
     };
 
     const logout = async () => {

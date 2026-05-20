@@ -1,4 +1,4 @@
-import { SearchBar } from "../common/SearchBar"
+import { SearchBar } from "../dashboard/ContentSearchBar"
 import { MessageCircleQuestionMark, Plus } from "lucide-react"
 import { useLayout } from "../../hooks/useLayout"
 

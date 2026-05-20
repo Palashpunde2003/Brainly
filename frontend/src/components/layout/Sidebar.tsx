@@ -1,15 +1,25 @@
 import { Link } from "@tanstack/react-router";
 import { Brain, HomeIcon, BookText, Tag, ClipboardType, Settings, History } from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
 
 const navItems = [
   { to: "/dashboard", icon: HomeIcon, label: "Dashboard", exact: true },
   { to: "/dashboard/content", icon: BookText, label: "All Content", exact: false },
-  { to: "/dashboard/tags", icon: Tag, label: "Tags", exact: false },
-  { to: "/dashboard/type", icon: ClipboardType, label: "Types", exact: false },
+  // { to: "/dashboard/tags", icon: Tag, label: "Tags", exact: false },
+  // { to: "/dashboard/type", icon: ClipboardType, label: "Types", exact: false },
   { to: "/dashboard/chat-history", icon: History, label: "Chat History", exact: false },
 ];
 
 export default function Sidebar() {
+
+  const { userData } = useAuth();
+  console.log(userData);
+  if(!userData){
+    return null;
+  } else {
+    console.log(userData.username);
+  }
+
   return (
     <div
       className="flex flex-col h-screen w-64 bg-white border-r-2 border-black"
@@ -94,7 +104,7 @@ export default function Sidebar() {
               className="text-sm font-bold text-black truncate"
               style={{ fontFamily: "'Georgia', serif" }}
             >
-              John Doe
+              {userData.username}
             </span>
             <span
               className="text-xs text-black/60 font-medium uppercase tracking-widest"

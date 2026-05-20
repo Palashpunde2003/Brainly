@@ -16,7 +16,7 @@ function DashboardPage() {
         <div className="space-y-8">
 
             <section className="rounded-xl border border-slate-200 p-6 shadow-sm bg-white">
-                <h2 className="text-xl font-semibold mb-4">Your Content</h2>
+                <h2 className="text-xl font-semibold mb-4">Recently Added Content</h2>
 
                 {contentQuery.isLoading ? (
                     <p>Loading content...</p>
@@ -24,6 +24,7 @@ function DashboardPage() {
                     <p>No content uploaded yet.</p>
                 ) : (
                     <ContentGrid
+                        limit={3}
                         contents={contents}
                         onDelete={(id) => deleteMutation.mutate(id)}
                     />
